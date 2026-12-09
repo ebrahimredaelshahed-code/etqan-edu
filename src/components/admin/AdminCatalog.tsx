@@ -37,6 +37,7 @@ export function AdminCatalog({
   const [teacher, setTeacher] = useState("");
   const [teacherImg, setTeacherImg] = useState("");
   const [specialty, setSpecialty] = useState("");
+  const [semester, setSemester] = useState("");
   const [subscriptionPhone, setSubscriptionPhone] = useState("");
 
   const [categoryId, setCategoryId] = useState("");
@@ -95,6 +96,7 @@ export function AdminCatalog({
         teacher_image_url: teacherImg,
         description_ar: specialty,
         description_en: specialty,
+        semester,
         subscription_phone: subscriptionPhone,
       });
       if (error) throw error;
@@ -104,6 +106,7 @@ export function AdminCatalog({
       setTeacher("");
       setTeacherImg("");
       setSpecialty("");
+      setSemester("");
       setSubscriptionPhone("");
     }, [["admin-categories"]]);
 
@@ -167,6 +170,7 @@ export function AdminCatalog({
           description_en: editingCategory.description_en,
           icon: editingCategory.icon,
           sort_order: editingCategory.sort_order,
+          semester: editingCategory.semester,
           teacher_name: editingCategory.teacher_name,
           teacher_image_url: editingCategory.teacher_image_url,
           subscription_phone: editingCategory.subscription_phone,
@@ -233,6 +237,12 @@ export function AdminCatalog({
             value={specialty}
             onChange={(e) => setSpecialty(e.target.value)}
             placeholder={t("teacherSpecialty")}
+            className={field}
+          />
+          <input
+            value={semester}
+            onChange={(e) => setSemester(e.target.value)}
+            placeholder={t("semester")}
             className={field}
           />
           <input
@@ -478,6 +488,16 @@ export function AdminCatalog({
                     value={editingCategory.sort_order}
                     onChange={(e) =>
                       setEditingCategory({ ...editingCategory, sort_order: Number(e.target.value) })
+                    }
+                    className={field}
+                  />
+                </label>
+                <label className={labelClass}>
+                  <span>{t("semester")}</span>
+                  <input
+                    value={editingCategory.semester}
+                    onChange={(e) =>
+                      setEditingCategory({ ...editingCategory, semester: e.target.value })
                     }
                     className={field}
                   />

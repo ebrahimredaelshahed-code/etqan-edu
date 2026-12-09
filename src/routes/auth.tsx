@@ -14,9 +14,9 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "تسجيل الدخول وإنشاء حساب | Login — Etqan Academy" },
-      { name: "description", content: "سجّل دخولك برقم هاتفك أو أنشئ حساب متدرب جديد على منصة إتقان." },
-      { property: "og:title", content: "تسجيل الدخول | Etqan Academy" },
+      { title: "تسجيل الدخول وإنشاء حساب | Login — Biznsawy Academy" },
+      { name: "description", content: "سجّل دخولك برقم هاتفك أو أنشئ حساب متدرب جديد على اكاديمية بيزنساوي." },
+      { property: "og:title", content: "تسجيل الدخول | Biznsawy Academy" },
       { property: "og:description", content: "حساب المتدرب: رقم الهاتف هو اسم المستخدم." },
       { name: "robots", content: "noindex" },
     ],

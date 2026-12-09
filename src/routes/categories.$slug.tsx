@@ -12,9 +12,9 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/categories/$slug")({
   head: () => ({
     meta: [
-      { title: "دورات القسم | Category courses — Etqan Academy" },
+      { title: "دورات القسم | Category courses — Biznsawy Academy" },
       { name: "description", content: "استعرض دورات القسم وتفاصيلها واشترك بكود الاشتراك الخاص بك." },
-      { property: "og:title", content: "دورات القسم | Etqan Academy" },
+      { property: "og:title", content: "دورات القسم | Biznsawy Academy" },
       { property: "og:description", content: "تفاصيل الدورات: المدة، عدد المحاضرات، السعر والاشتراك." },
     ],
   }),
@@ -110,7 +110,7 @@ function CategoryCourses() {
       <div className="bg-hero-gradient text-ink-foreground">
         <div className="mx-auto max-w-6xl px-4 py-14">
           <Link to="/categories" className="text-sm opacity-70">
-            {t("categories")}
+            {t("browseCategories")}
           </Link>
           <h1 className="mt-2 text-4xl font-extrabold">
             {t("coursesIn")} {lang === "ar" ? data.category.name_ar : data.category.name_en}

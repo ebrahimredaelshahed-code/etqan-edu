@@ -19,9 +19,9 @@ export const Route = createFileRoute("/account")({
   }),
   head: () => ({
     meta: [
-      { title: "حساب المتدرب | My account — Etqan Academy" },
-      { name: "description", content: "ملفك الشخصي والدورات المشترك بها على منصة إتقان." },
-      { property: "og:title", content: "حساب المتدرب | Etqan Academy" },
+      { title: "حساب المتدرب | My account — Biznsawy Academy" },
+      { name: "description", content: "ملفك الشخصي والدورات المشترك بها على اكاديمية بيزنساوي." },
+      { property: "og:title", content: "حساب المتدرب | Biznsawy Academy" },
       { property: "og:description", content: "إدارة بياناتك ومتابعة دوراتك." },
       { name: "robots", content: "noindex" },
     ],

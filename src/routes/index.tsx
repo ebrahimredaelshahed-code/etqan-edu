@@ -15,16 +15,16 @@ import studentHero from "@/assets/student-hero.png";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "منصة إتقان — مناهجك الدراسية في مكان واحد" },
+      { title: "اكاديمية بيزنساوي — مناهجك الدراسية في مكان واحد" },
       {
         name: "description",
         content:
-          "منصة إتقان للتعليم الإلكتروني: اختر معلمك، تابع دروسك بالفيديو، وتعلّم بأسلوب يناسبك في جميع المواد.",
+          "اكاديمية بيزنساوي للتعليم الإلكتروني: اختر معلمك، تابع دروسك بالفيديو، وتعلّم بأسلوب يناسبك في جميع المواد.",
       },
-      { property: "og:title", content: "منصة إتقان — مناهجك الدراسية في مكان واحد" },
+      { property: "og:title", content: "اكاديمية بيزنساوي — مناهجك الدراسية في مكان واحد" },
       {
         property: "og:description",
-        content: "اختر معلمك وتابع دروسك بالفيديو على منصة إتقان للتعليم الإلكتروني.",
+        content: "اختر مسارك وتابع دروسك بالفيديو على اكاديمية بيزنساوي للتعليم الإلكتروني.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -79,7 +79,7 @@ function Index() {
           <div className="order-2 flex items-center justify-center lg:justify-start">
             <img
               src={studentHero}
-              alt="طالب يتعلم عبر منصة إتقان"
+              alt="طالب يتعلم عبر اكاديمية بيزنساوي"
               width={640}
               height={640}
               className="w-full max-w-md object-contain drop-shadow-2xl sm:max-w-lg"

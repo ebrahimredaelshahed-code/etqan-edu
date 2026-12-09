@@ -12,7 +12,7 @@ export type Lang = "ar" | "en";
 
 const dict = {
   ar: {
-    brand: "إتقان",
+    brand: "اكاديمية بيزنساوي",
     tagline: "رحلتك نحو التفوق تبدأ هنا.",
     login: "تسجيل الدخول",
     signup: "إنشاء حساب",
@@ -20,10 +20,10 @@ const dict = {
     account: "حسابي",
     profile: "الملف الشخصي",
     myCourses: "الدورات المشترك بها",
-    browseCategories: "إختار معلمك",
+    browseCategories: "اختار مسارك",
     heroTitle: "مناهجك الدراسية .. في مكانٍ واحد!!",
     heroSubtitle:
-      "اختر معلمك، وتعلّم بأسلوب يناسبك، واستفد من محتوى تعليمي متنوع في جميع المواد الدراسية.",
+      "اختر مسارك، وتعلّم بأسلوب يناسبك، واستفد من محتوى تعليمي متنوع في جميع المواد الدراسية.",
     aboutTitle: "عن المنصة",
     stat1: "متدرب نشط",
     stat2: "دورة تدريبية",
@@ -134,6 +134,7 @@ const dict = {
     addCategory: "إضافة مادة",
     categoryNameAr: "اسم المادة (عربي)",
     categoryNameEn: "اسم المادة (إنجليزي)",
+    semester: "الفصل الدراسي",
     slug: "المعرف (بالإنجليزية)",
     addCourse: "إضافة باكيدج",
     courseTitleAr: "اسم الباكيدج (عربي)",
@@ -239,7 +240,7 @@ const dict = {
     lang: "English",
   },
   en: {
-    brand: "Etqan Academy",
+    brand: "Biznsawy Academy",
     tagline: "Learn smart, advance with confidence",
     login: "Log in",
     signup: "Sign up",
@@ -247,7 +248,7 @@ const dict = {
     account: "My account",
     profile: "Profile",
     myCourses: "My courses",
-    browseCategories: "Browse categories",
+    browseCategories: "Choose your path",
     heroTitle: "A professional learning platform that builds your career",
     heroSubtitle:
       "Practical courses led by expert instructors, with lesson-by-lesson progress tracking and completion certificates.",
@@ -359,6 +360,7 @@ const dict = {
     addCategory: "Add subject",
     categoryNameAr: "Subject name (Arabic)",
     categoryNameEn: "Subject name (English)",
+    semester: "Academic semester",
     slug: "Slug",
     addCourse: "Add package",
     courseTitleAr: "Package title (Arabic)",

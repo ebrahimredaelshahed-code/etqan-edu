@@ -12,9 +12,9 @@ import { CourseQuizzes } from "@/components/site/CourseQuizzes";
 export const Route = createFileRoute("/courses/$courseId")({
   head: () => ({
     meta: [
-      { title: "محاضرات الدورة | Course lessons — Etqan Academy" },
+      { title: "محاضرات الدورة | Course lessons — Biznsawy Academy" },
       { name: "description", content: "شاهد دروس الدورة وتابع نسبة إنجازك درسًا بدرس." },
-      { property: "og:title", content: "محاضرات الدورة | Etqan Academy" },
+      { property: "og:title", content: "محاضرات الدورة | Biznsawy Academy" },
       { property: "og:description", content: "مشغل فيديو للدروس مع مؤشرات أداء لإكمال الدورة." },
       { name: "robots", content: "noindex" },
     ],

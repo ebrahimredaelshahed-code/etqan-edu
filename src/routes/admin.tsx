@@ -19,9 +19,9 @@ import { AdminQuizzes } from "@/components/admin/AdminQuizzes";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "لوحة الإدارة | Admin — Etqan Academy" },
-      { name: "description", content: "لوحة إدارة منصة إتقان لتوليد أكواد الاشتراك ومتابعتها." },
-      { property: "og:title", content: "لوحة الإدارة | Etqan Academy" },
+      { title: "لوحة الإدارة | Admin — Biznsawy Academy" },
+      { name: "description", content: "لوحة إدارة اكاديمية بيزنساوي لتوليد أكواد الاشتراك ومتابعتها." },
+      { property: "og:title", content: "لوحة الإدارة | Biznsawy Academy" },
       { property: "og:description", content: "توليد أكواد اشتراك مرتبطة بدورة واحدة ومتدرب واحد." },
       { name: "robots", content: "noindex" },
     ],
