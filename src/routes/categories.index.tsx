@@ -67,13 +67,13 @@ function CategoriesPage() {
 
   return (
     <SiteLayout>
-      <div className="mx-auto max-w-6xl px-4 py-16">
-        <h1 className="text-4xl font-extrabold">{t("browseCategories")}</h1>
+      <div className="mx-auto max-w-6xl px-4 py-10">
+        <h1 className="text-3xl font-extrabold">{t("browseCategories")}</h1>
 
         {isLoading ? (
           <p className="mt-10 text-muted-foreground">{t("loading")}</p>
         ) : (
-          <div className="mt-10 grid gap-7 md:grid-cols-2">
+          <div className="mt-7 grid gap-5 md:grid-cols-2">
             {data?.map((c) => {
               const slug = c.slug?.trim() ? c.slug : c.id;
               const isSubscribed = subscribed?.includes(c.id);
@@ -81,18 +81,18 @@ function CategoriesPage() {
               return (
                 <article
                   key={c.id}
-                  className="flex min-h-[160px] flex-col justify-between rounded-[1.25rem] border border-border bg-card p-5 shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift"
+                  className="flex min-h-[136px] flex-col justify-between rounded-[1rem] border border-border bg-card p-4 shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-hero-gradient text-ink-foreground">
-                      <BookOpen className="size-4.5" />
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-hero-gradient text-ink-foreground">
+                      <BookOpen className="size-4" />
                     </span>
-                    <h2 className="text-lg font-extrabold leading-tight">{name}</h2>
+                    <h2 className="text-base font-extrabold leading-tight">{name}</h2>
                   </div>
-                  <span className="mt-3 inline-flex w-fit rounded-xl bg-secondary px-3 py-1.5 text-xs font-bold text-primary">
+                  <span className="mt-2 inline-flex w-fit rounded-lg bg-secondary px-2.5 py-1 text-xs font-bold text-primary">
                     {t("semester")}{c.semester ? `: ${c.semester}` : ""}
                   </span>
-                  <div className="mt-6 border-t border-border pt-3">
+                  <div className="mt-4 border-t border-border pt-2">
                     <button
                       onClick={() => (isSubscribed ? goToCourses(slug) : subscribe(c.id, slug))}
                       className="inline-flex items-center gap-1.5 rounded-2xl bg-hero-gradient px-4 py-2 text-[11px] font-extrabold text-ink-foreground shadow-soft"
