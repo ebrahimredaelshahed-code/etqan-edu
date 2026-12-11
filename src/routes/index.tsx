@@ -54,17 +54,8 @@ function Index() {
         />
         <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:gap-10 sm:py-16 lg:grid-cols-[1fr_1.05fr] lg:py-20">
           <div className="order-1 max-w-2xl space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-semibold">
-              <Sparkles className="size-4" /> {t("tagline")}
-            </span>
             <h1 className="max-w-full break-words text-4xl font-extrabold leading-tight sm:text-6xl">
-              {lang === "ar" ? (
-                <>
-                  مناهجك الدراسية .. <span className="text-accent">في مكانٍ واحد!!</span>
-                </>
-              ) : (
-                t("heroTitle")
-              )}
+              {t("heroTitle")}
             </h1>
 
             <Link
