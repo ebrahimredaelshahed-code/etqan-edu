@@ -62,7 +62,7 @@ export function AdminUsers({ categories, courses, isSuperAdmin }: { categories: 
     const blob = new Blob(["\ufeff", html], { type: "application/vnd.ms-excel;charset=utf-8" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `etqan-users-${new Date().toISOString().slice(0, 10)}.xls`;
+    link.download = `tawakkalna-academy-users-${new Date().toISOString().slice(0, 10)}.xls`;
     link.click();
     URL.revokeObjectURL(link.href);
   };

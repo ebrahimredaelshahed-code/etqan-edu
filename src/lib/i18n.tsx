@@ -12,7 +12,7 @@ export type Lang = "ar" | "en";
 
 const dict = {
   ar: {
-    brand: "اكاديمية بيزنساوي",
+    brand: "أكاديمية توكلنا",
     tagline: "رحلتك نحو التفوق تبدأ هنا.",
     login: "تسجيل الدخول",
     signup: "إنشاء حساب",
@@ -240,7 +240,7 @@ const dict = {
     lang: "English",
   },
   en: {
-    brand: "Biznsawy Academy",
+    brand: "Tawakkalna Academy",
     tagline: "Learn smart, advance with confidence",
     login: "Log in",
     signup: "Sign up",

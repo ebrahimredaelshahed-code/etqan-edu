@@ -32,11 +32,13 @@ const AuthContext = createContext<AuthValue | null>(null);
 
 export function phoneToEmail(phone: string) {
   const digits = phone.replace(/\D/g, "");
-  return `u${digits}@etqan-academy.app`;
+  return `u${digits}@businesawy-academy.app`;
 }
 
-const REMEMBER_KEY = "etqan_remember";
-const SESSION_MARK = "etqan_session_open";
+const REMEMBER_KEY = "businesawy_academy_remember";
+const SESSION_MARK = "businesawy_academy_session_open";
+const LEGACY_REMEMBER_KEY = "etqan_remember";
+const LEGACY_SESSION_MARK = "etqan_session_open";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const createUser = useServerFn(registerUser);
@@ -70,11 +72,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     (async () => {
       // "Remember me" off => end the session when the browser tab session ended.
-      const remember = window.localStorage.getItem(REMEMBER_KEY);
-      const openMark = window.sessionStorage.getItem(SESSION_MARK);
+      const remember =
+        window.localStorage.getItem(REMEMBER_KEY) ?? window.localStorage.getItem(LEGACY_REMEMBER_KEY);
+      const openMark =
+        window.sessionStorage.getItem(SESSION_MARK) ?? window.sessionStorage.getItem(LEGACY_SESSION_MARK);
       if (remember === "0" && !openMark) {
         await supabase.auth.signOut();
       }
+      if (remember !== null) window.localStorage.setItem(REMEMBER_KEY, remember);
+      window.localStorage.removeItem(LEGACY_REMEMBER_KEY);
+      window.sessionStorage.removeItem(LEGACY_SESSION_MARK);
       window.sessionStorage.setItem(SESSION_MARK, "1");
 
       const { data } = await supabase.auth.getSession();
@@ -98,11 +105,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     signIn: async (phone, password, remember) => {
       window.localStorage.setItem(REMEMBER_KEY, remember ? "1" : "0");
-      const { error } = await supabase.auth.signInWithPassword({
+      let result = await supabase.auth.signInWithPassword({
         email: phoneToEmail(phone),
         password,
       });
-      return error ? error.message : null;
+      if (result.error) {
+        const digits = phone.replace(/\D/g, "");
+        result = await supabase.auth.signInWithPassword({
+          email: `u${digits}@etqan-academy.app`,
+          password,
+        });
+      }
+      return result.error ? result.error.message : null;
     },
     signUp: async ({ fullName, phone, guardianPhone, password, remember }) => {
       window.localStorage.setItem(REMEMBER_KEY, remember ? "1" : "0");
@@ -121,7 +135,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signOut: async () => {
       await supabase.auth.signOut();
       window.localStorage.removeItem(REMEMBER_KEY);
+      window.localStorage.removeItem(LEGACY_REMEMBER_KEY);
       window.sessionStorage.removeItem(SESSION_MARK);
+      window.sessionStorage.removeItem(LEGACY_SESSION_MARK);
       setProfile(null);
       setIsAdmin(false);
     },

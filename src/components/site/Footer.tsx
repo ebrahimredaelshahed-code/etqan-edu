@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import brandLogo from "@/assets/etqan-logo.png";
+import brandLogo from "@/assets/tawakkalna-academy-logo.png";
 import { useI18n } from "@/lib/i18n";
 
 export function Footer() {
@@ -10,8 +10,15 @@ export function Footer() {
       <div className="site-footer__rings site-footer__rings--end" aria-hidden="true" />
       <div className="site-footer__content mx-auto flex max-w-6xl flex-col items-center px-4 py-8 text-center sm:py-10">
         <div className="site-footer__brand">
-          <img src={brandLogo} alt={t("brand")} width={76} height={76} className="size-[4.75rem] object-contain" />
-          <span>{t("brand")}</span>
+          <span className="inline-flex rounded-2xl bg-white px-5 py-3 shadow-soft">
+            <img
+              src={brandLogo}
+              alt={t("brand")}
+              width={1280}
+              height={799}
+              className="h-20 w-auto object-contain sm:h-24"
+            />
+          </span>
         </div>
         <nav aria-label={t("quickLinks")} className="site-footer__nav mt-8">
           <Link to="/">{t("home")}</Link>

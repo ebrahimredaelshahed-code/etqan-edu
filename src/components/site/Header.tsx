@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import brandLogo from "@/assets/etqan-logo.png";
+import brandLogo from "@/assets/tawakkalna-academy-logo.png";
 import { GraduationCap, ChevronDown, User, BookOpen, LogOut } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
@@ -22,16 +22,15 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-18 max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Link to="/" className="flex items-center gap-2.5">
+      <div className="mx-auto flex h-18 max-w-6xl items-center justify-between gap-4 px-4 py-2">
+        <Link to="/" className="flex shrink-0 items-center">
           <img
             src={brandLogo}
             alt={t("brand")}
-            width={40}
-            height={40}
-            className="size-10 rounded-xl object-cover shadow-soft"
+            width={1280}
+            height={799}
+            className="h-12 w-auto mix-blend-multiply sm:h-14"
           />
-          <span className="text-lg font-extrabold tracking-tight">{t("brand")}</span>
         </Link>
 
         <div className="flex items-center gap-2">

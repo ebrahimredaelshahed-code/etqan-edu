@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-const phoneToEmail = (phone: string) => `u${phone.replace(/\D/g, "")}@etqan-academy.app`;
+const phoneToEmail = (phone: string) => `u${phone.replace(/\D/g, "")}@businesawy-academy.app`;
 
 export const registerUser = createServerFn({ method: "POST" })
   .validator((data) =>

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const phoneToEmail = (phone: string) => `u${phone.replace(/\D/g, "")}@etqan-academy.app`;
+const phoneToEmail = (phone: string) => `u${phone.replace(/\D/g, "")}@businesawy-academy.app`;
 
 export type AdminAccess = {
   isSuperAdmin: boolean;
