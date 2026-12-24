@@ -40,6 +40,7 @@ export function AdminCatalog({
   const [categoryId, setCategoryId] = useState("");
   const [subjectName, setSubjectName] = useState("");
   const [subjectDetails, setSubjectDetails] = useState("");
+  const [subjectPrice, setSubjectPrice] = useState("");
 
   const { data: categories } = useQuery({
     queryKey: ["admin-categories"],
@@ -128,11 +129,13 @@ export function AdminCatalog({
           title_en: subjectName.trim(),
           description_ar: subjectDetails.trim(),
           description_en: subjectDetails.trim(),
+          price: Math.max(0, Number(subjectPrice) || 0),
         });
         if (error) throw error;
         toast.success(t("savedOk"));
         setSubjectName("");
         setSubjectDetails("");
+        setSubjectPrice("");
       },
       [["admin-catalog-courses", categoryId], ["admin-courses"], ["category-courses"]],
     );
@@ -198,6 +201,7 @@ export function AdminCatalog({
             title_en: editingCourse.title_ar.trim(),
             description_ar: editingCourse.description_ar.trim(),
             description_en: editingCourse.description_ar.trim(),
+            price: Math.max(0, Number(editingCourse.price) || 0),
           })
           .eq("id", editingCourse.id);
         if (error) throw error;
@@ -315,6 +319,15 @@ export function AdminCatalog({
             onChange={(e) => setSubjectDetails(e.target.value)}
             placeholder={t("courseDescriptionAr")}
             rows={3}
+            className={`${field} sm:col-span-2`}
+          />
+          <input
+            type="number"
+            min={0}
+            step="any"
+            value={subjectPrice}
+            onChange={(e) => setSubjectPrice(e.target.value)}
+            placeholder={`${t("price")} (${t("currency")})`}
             className={`${field} sm:col-span-2`}
           />
           <button
@@ -488,6 +501,19 @@ export function AdminCatalog({
                     }
                     className={field}
                     rows={4}
+                  />
+                </label>
+                <label className={labelClass}>
+                  <span>{`${t("price")} (${t("currency")})`}</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step="any"
+                    value={editingCourse.price}
+                    onChange={(e) =>
+                      setEditingCourse({ ...editingCourse, price: Number(e.target.value) })
+                    }
+                    className={field}
                   />
                 </label>
               </div>

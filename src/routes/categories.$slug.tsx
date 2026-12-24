@@ -1,9 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Clock, KeyRound, PlayCircle, Tag, X } from "lucide-react";
+import { BookOpen, KeyRound, PlayCircle, Tag, X } from "lucide-react";
 import { toast } from "sonner";
-import { StoredImage } from "@/components/site/StoredImage";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
@@ -12,10 +11,10 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/categories/$slug")({
   head: () => ({
     meta: [
-      { title: "دورات القسم | Category courses — Tawakkalna Academy" },
-      { name: "description", content: "استعرض دورات القسم وتفاصيلها واشترك بكود الاشتراك الخاص بك." },
-      { property: "og:title", content: "دورات القسم | Tawakkalna Academy" },
-      { property: "og:description", content: "تفاصيل الدورات: المدة، عدد المحاضرات، السعر والاشتراك." },
+      { title: "مواد السنة الدراسية | Tawakkalna Academy" },
+      { name: "description", content: "استعرض مواد السنة الدراسية وتفاصيلها واشترك بكود الاشتراك الخاص بك." },
+      { property: "og:title", content: "مواد السنة الدراسية | Tawakkalna Academy" },
+      { property: "og:description", content: "اختر السنة الدراسية، التخصص، والفصل الدراسي وتصفح المواد." },
     ],
   }),
   component: CategoryCourses,
@@ -27,10 +26,7 @@ type CourseRow = {
   title_en: string;
   description_ar: string;
   description_en: string;
-  image_url: string;
-  duration_hours: number;
   price: number;
-  instructor: string;
   subscription_phone: string;
 };
 
@@ -113,11 +109,20 @@ function CategoryCourses() {
             {t("browseCategories")}
           </Link>
           <h1 className="mt-2 text-4xl font-extrabold">
-            {t("coursesIn")} {lang === "ar" ? data.category.name_ar : data.category.name_en}
+            {lang === "ar" ? data.category.name_ar : data.category.name_en}
           </h1>
-          <p className="mt-2 opacity-80">
-            {lang === "ar" ? data.category.description_ar : data.category.description_en}
-          </p>
+          <div className="mt-3 flex flex-wrap gap-2 text-sm font-bold">
+            {(lang === "ar" ? data.category.description_ar : data.category.description_en)?.trim() && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1">
+                {t("specialty")}: {lang === "ar" ? data.category.description_ar : data.category.description_en}
+              </span>
+            )}
+            {data.category.semester?.trim() && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1">
+                {t("semester")}: {data.category.semester}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -129,27 +134,24 @@ function CategoryCourses() {
               key={course.id}
               className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift"
             >
-              <StoredImage
-                value={course.image_url}
-                alt={lang === "ar" ? course.title_ar : course.title_en}
-                width={1280}
-                height={720}
-                className="h-44 w-full object-cover"
-              />
               <div className="space-y-3 p-6">
-                <h2 className="text-lg font-extrabold">{lang === "ar" ? course.title_ar : course.title_en}</h2>
-                <p className="line-clamp-2 text-sm text-muted-foreground">
+                <div className="flex items-start gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-hero-gradient text-ink-foreground">
+                    <BookOpen className="size-5" />
+                  </span>
+                  <h2 className="text-lg font-extrabold leading-snug">
+                    {lang === "ar" ? course.title_ar : course.title_en}
+                  </h2>
+                </div>
+                <p className="whitespace-pre-line text-sm text-muted-foreground">
                   {lang === "ar" ? course.description_ar : course.description_en}
                 </p>
-                <div className="flex flex-wrap gap-3 text-xs font-semibold text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="size-4" /> {course.duration_hours} {t("hours")}
-                  </span>
+                <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
                     <PlayCircle className="size-4" /> {lessonCount(course.id)} {t("lessons")}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-accent-foreground">
-                    <Tag className="size-4" /> {course.price} {t("currency")}
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-primary">
+                    <Tag className="size-4" /> {t("price")}: {course.price} {t("currency")}
                   </span>
                 </div>
                 {enrolled ? (

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, Circle, Clock, Maximize, Minimize, PlayCircle } from "lucide-react";
+import { CheckCircle2, Circle, Maximize, Minimize, PlayCircle } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
@@ -12,10 +12,10 @@ import { CourseQuizzes } from "@/components/site/CourseQuizzes";
 export const Route = createFileRoute("/courses/$courseId")({
   head: () => ({
     meta: [
-      { title: "محاضرات الدورة | Course lessons — Tawakkalna Academy" },
-      { name: "description", content: "شاهد دروس الدورة وتابع نسبة إنجازك درسًا بدرس." },
-      { property: "og:title", content: "محاضرات الدورة | Tawakkalna Academy" },
-      { property: "og:description", content: "مشغل فيديو للدروس مع مؤشرات أداء لإكمال الدورة." },
+      { title: "محاضرات المادة | Subject lessons — Tawakkalna Academy" },
+      { name: "description", content: "شاهد دروس المادة وتابع نسبة إنجازك درسًا بدرس." },
+      { property: "og:title", content: "محاضرات المادة | Tawakkalna Academy" },
+      { property: "og:description", content: "مشغل فيديو للدروس مع مؤشرات أداء لإكمال المادة." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -107,13 +107,7 @@ function CoursePlayer() {
           </h1>
           <div className="mt-3 flex flex-wrap gap-4 text-sm opacity-85">
             <span className="inline-flex items-center gap-1.5">
-              <Clock className="size-4" /> {course.duration_hours} {t("hours")}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
               <PlayCircle className="size-4" /> {total} {t("lessons")}
-            </span>
-            <span>
-              {t("instructor")}: {course.instructor}
             </span>
           </div>
         </div>

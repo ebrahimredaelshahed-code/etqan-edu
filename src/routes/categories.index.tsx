@@ -9,13 +9,13 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/categories/")({
   head: () => ({
     meta: [
-      { title: "اختار مسارك | Tawakkalna Academy" },
+      { title: "اختار السنة الدراسية | Tawakkalna Academy" },
       {
         name: "description",
-        content: "تصفح المواد الدراسية ومعلميها على أكاديمية توكلنا واشترك في المادة التي تناسبك.",
+        content: "تصفح السنوات الدراسية والتخصصات والفصول الدراسية على أكاديمية توكلنا واشترك في السنة التي تناسبك.",
       },
-      { property: "og:title", content: "اختار مسارك | Tawakkalna Academy" },
-      { property: "og:description", content: "اختر مسارك وابدأ رحلتك التعليمية على أكاديمية توكلنا." },
+      { property: "og:title", content: "اختار السنة الدراسية | Tawakkalna Academy" },
+      { property: "og:description", content: "اختر السنة الدراسية والتخصص والفصل الدراسي وابدأ رحلتك التعليمية على أكاديمية توكلنا." },
     ],
   }),
   component: CategoriesPage,
@@ -68,7 +68,7 @@ function CategoriesPage() {
   return (
     <SiteLayout>
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <h1 className="text-3xl font-extrabold">{t("browseCategories")}</h1>
+        <h1 className="text-3xl font-extrabold">{t("chooseYear")}</h1>
 
         {isLoading ? (
           <p className="mt-10 text-muted-foreground">{t("loading")}</p>
@@ -89,9 +89,18 @@ function CategoriesPage() {
                     </span>
                     <h2 className="text-base font-extrabold leading-tight">{name}</h2>
                   </div>
-                  <span className="mt-2 inline-flex w-fit rounded-lg bg-secondary px-2.5 py-1 text-xs font-bold text-primary">
-                    {t("semester")}{c.semester ? `: ${c.semester}` : ""}
-                  </span>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {(lang === "ar" ? c.description_ar : c.description_en)?.trim() && (
+                      <span className="inline-flex w-fit rounded-lg bg-secondary px-2.5 py-1 text-xs font-bold text-primary">
+                        {t("specialty")}: {lang === "ar" ? c.description_ar : c.description_en}
+                      </span>
+                    )}
+                    {c.semester?.trim() && (
+                      <span className="inline-flex w-fit rounded-lg bg-secondary px-2.5 py-1 text-xs font-bold text-primary">
+                        {t("semester")}: {c.semester}
+                      </span>
+                    )}
+                  </div>
                   <div className="mt-4 border-t border-border pt-2">
                     <button
                       onClick={() => (isSubscribed ? goToCourses(slug) : subscribe(c.id, slug))}
