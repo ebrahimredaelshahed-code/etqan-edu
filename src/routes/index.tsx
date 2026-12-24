@@ -1,118 +1,178 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowLeft,
-  Sparkles,
-  ShieldCheck,
-  PlayCircle,
-  Trophy,
-} from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Send, Sparkles } from "lucide-react";
+import { useState } from "react";
 
-import { SiteLayout } from "@/components/site/SiteLayout";
-import { useI18n } from "@/lib/i18n";
-import heroPattern from "@/assets/hero-pattern.png";
-import studentHero from "@/assets/student-hero.png";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { ProductCard } from "@/components/ProductCard";
+import {
+  buildCustomOrderMessage,
+  buildWhatsappMessageLink,
+  CATEGORIES,
+  useProducts,
+  useSettings,
+  type CategoryId,
+} from "@/lib/store";
+
+const CUSTOM_DESIGN_WHATSAPP = "https://wa.me/201066063038";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "اكاديمية بيزنساوي — مناهجك الدراسية في مكان واحد" },
+      { title: "A @ M | Crochet & Macrame" },
       {
         name: "description",
         content:
-          "اكاديمية بيزنساوي للتعليم الإلكتروني: اختر معلمك، تابع دروسك بالفيديو، وتعلّم بأسلوب يناسبك في جميع المواد.",
+          "متجر A @ M للمشغولات اليدوية:  كروشيه ومكرميه بتصميمات مميزة، اطلب منتجك مباشرة عبر موقعنا وتواصل عبر واتساب.",
       },
-      { property: "og:title", content: "اكاديمية بيزنساوي — مناهجك الدراسية في مكان واحد" },
+      { property: "og:title", content: "A @ M | Crochet & Macrame" },
       {
         property: "og:description",
-        content: "اختر مسارك وتابع دروسك بالفيديو على اكاديمية بيزنساوي للتعليم الإلكتروني.",
+        content: "كروشيه ومكرميه هاند ميد، .",
       },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Index,
+  component: Home,
 });
 
-function Index() {
-  const { t, lang } = useI18n();
+function Home() {
+  const { products } = useProducts();
+  const { settings } = useSettings();
+  const [active, setActive] = useState<CategoryId | "custom">(() => {
+    if (typeof window === "undefined") return "crochet";
+    const category = new URLSearchParams(window.location.search).get("cat");
+    return CATEGORIES.some((item) => item.id === category) ? (category as CategoryId) : "crochet";
+  });
 
-  const aboutPoints = [
-    { icon: PlayCircle, title: t("aboutPoint1") },
-    { icon: ShieldCheck, title: t("aboutPoint2") },
-    { icon: Trophy, title: t("aboutPoint3") },
-  ];
+  const visible = products.filter((p) => p.category === active);
 
   return (
-    <SiteLayout>
-      <section className="relative isolate overflow-hidden bg-hero-gradient text-ink-foreground">
-        <img
-          src={heroPattern}
-          alt=""
-          width={1920}
-          height={1080}
-          className="absolute inset-0 size-full object-cover opacity-60"
-        />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:gap-10 sm:py-16 lg:grid-cols-[1fr_1.05fr] lg:py-20">
-          <div className="order-1 max-w-2xl space-y-6">
-            <h1 className="max-w-full break-words text-4xl font-extrabold leading-tight sm:text-6xl">
-              {t("heroTitle")}
-            </h1>
+    <div className="min-h-screen bg-background">
+      <SiteHeader />
 
-            <Link
-              to="/categories"
-              className="inline-flex items-center gap-2 rounded-full bg-accent-gradient px-7 py-4 text-base font-extrabold text-accent-foreground shadow-lift transition-transform hover:-translate-y-1"
+      <main className="mx-auto max-w-6xl px-4">
+        <section className="py-14 text-center">
+          <h1 className="font-display text-3xl font-bold leading-relaxed text-foreground md:text-5xl">
+            أهلاً بيكِ في متجر <span className="text-primary">A @ M</span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-8 text-muted-foreground md:text-lg">
+            كل قطعة هنا مشغولة بالإيد بحب واهتمام… اختاري التبويب اللي يعجبك واستعرضي الكتالوجات،
+            والطلب يوصلنا مباشرة على الواتساب.
+          </p>
+        </section>
+
+        <nav
+          aria-label="تبويبات عرض المنتجات"
+          className="mx-auto flex w-fit flex-wrap justify-center gap-2 rounded-full border border-border bg-secondary/70 p-2"
+        >
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setActive(cat.id)}
+              aria-pressed={active === cat.id}
+              className={
+                "rounded-full px-6 py-2.5 text-sm font-semibold transition-colors " +
+                (active === cat.id
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-background")
+              }
             >
-              {t("browseCategories")}
-              <ArrowLeft className={lang === "ar" ? "size-5" : "size-5 rotate-180"} />
-            </Link>
-          </div>
+              {cat.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setActive("custom")}
+            aria-pressed={active === "custom"}
+            className={
+              "inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition-colors " +
+              (active === "custom"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-background")
+            }
+          >
+            <Sparkles className="h-4 w-4" />
+            تصميمك الخاص
+          </button>
+        </nav>
 
-          <div className="order-2 flex items-center justify-center lg:justify-start">
-            <img
-              src={studentHero}
-              alt="طالب يتعلم عبر اكاديمية بيزنساوي"
-              width={640}
-              height={640}
-              className="w-full max-w-md object-contain drop-shadow-2xl sm:max-w-lg"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* About */}
-      <section className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 pb-24 sm:-mt-12">
-        <div className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-lift">
-          <div className="grid gap-10 p-8 sm:p-12 md:grid-cols-[1.1fr_1fr]">
-            <div className="space-y-5">
-              <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-xs font-extrabold text-primary">
-                <Sparkles className="size-4" /> {t("aboutTitle")}
-              </span>
-              <h2 className="text-3xl font-extrabold leading-snug sm:text-4xl">{t("aboutHeadline")}</h2>
-              <Link
-                to="/categories"
-                className="inline-flex items-center gap-2 rounded-full bg-hero-gradient px-6 py-3 text-sm font-extrabold text-ink-foreground shadow-soft transition-transform hover:-translate-y-1"
-              >
-                {t("browseCategories")}
-                <ArrowLeft className={lang === "ar" ? "size-4" : "size-4 rotate-180"} />
-              </Link>
-            </div>
-
-            <ul className="space-y-4">
-              {aboutPoints.map((p) => (
-                <li
-                  key={p.title}
-                  className="flex items-center gap-4 rounded-2xl border border-border bg-secondary/60 p-5"
-                >
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent-gradient text-accent-foreground">
-                    <p.icon className="size-5" />
-                  </span>
-                  <p className="text-base font-extrabold">{p.title}</p>
-                </li>
+        <section className="mt-10">
+          {active === "custom" ? (
+            <CustomDesignForm />
+          ) : visible.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-border p-12 text-center text-muted-foreground">
+              لا توجد منتجات في هذا التبويب حاليًا، تابعينا قريبًا.
+            </p>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {visible.map((product) => (
+                <ProductCard key={product.id} product={product} whatsapp={settings.whatsapp} />
               ))}
-            </ul>
-          </div>
+            </div>
+          )}
+        </section>
+      </main>
+
+      <SiteFooter />
+    </div>
+  );
+}
+
+function CustomDesignForm() {
+  const [details, setDetails] = useState("");
+  const [notes, setNotes] = useState("");
+  const [status, setStatus] = useState("");
+
+  const sendOrder = () => {
+    if (!details.trim()) {
+      setStatus("اكتبي تفاصيل التصميم أولًا.");
+      return;
+    }
+
+    const message = buildCustomOrderMessage(details.trim(), notes.trim());
+    window.location.assign(buildWhatsappMessageLink(message, CUSTOM_DESIGN_WHATSAPP));
+  };
+
+  return (
+    <div className="mx-auto max-w-2xl rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] md:p-8">
+      <div className="space-y-5">
+        <div>
+          <h2 className="font-display text-2xl font-bold text-card-foreground">
+            صممي قطعتك على ذوقك
+          </h2>
+          <p className="mt-2 text-sm leading-7 text-muted-foreground">
+            ابعتي فكرتك، وسنرجع لكِ بالتفاصيل والتكلفة المناسبة.
+          </p>
         </div>
-      </section>
-    </SiteLayout>
+        <label className="block space-y-2 text-sm font-semibold text-card-foreground">
+          تفاصيل التصميم <span className="text-primary">*</span>
+          <textarea
+            value={details}
+            onChange={(event) => setDetails(event.target.value)}
+            placeholder="نوع القطعة، المقاس، الألوان والخامة..."
+            className="min-h-32 w-full rounded-xl border border-input bg-background px-4 py-3 font-normal outline-none focus:ring-2 focus:ring-ring"
+          />
+        </label>
+        <label className="block space-y-2 text-sm font-semibold text-card-foreground">
+          ملاحظات إضافية
+          <textarea
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            placeholder="أي ملاحظات أو تفاصيل إضافية"
+            className="min-h-24 w-full rounded-xl border border-input bg-background px-4 py-3 font-normal outline-none focus:ring-2 focus:ring-ring"
+          />
+        </label>
+        <button
+          type="button"
+          onClick={sendOrder}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground hover:opacity-90"
+        >
+          <Send className="h-4 w-4" />
+          إرسال التصميم عبر واتساب
+        </button>
+        {status ? <p className="text-center text-sm text-muted-foreground">{status}</p> : null}
+      </div>
+    </div>
   );
 }

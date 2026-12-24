@@ -8,12 +8,13 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { Toaster } from "sonner";
 
+import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { I18nProvider } from "@/lib/i18n";
-import { AuthProvider } from "@/lib/auth";
+
+const siteUrl = import.meta.env.VITE_SITE_URL?.replace(/\/$/, "");
+const socialImage = siteUrl ? `${siteUrl}/favicon.png` : "/favicon.png";
 
 function NotFoundComponent() {
   return (
@@ -80,31 +81,37 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "اكاديمية بيزنساوي — تعلم إلكتروني احترافي | Biznsawy Academy" },
-      { name: "description", content: "اكاديمية بيزنساوي للتعليم الإلكتروني: دورات احترافية في البرمجة والتصميم وإدارة الأعمال واللغات مع متابعة التقدم وشهادات إتمام." },
+      { title: "A @ M | متجر المشغولات اليدوية" },
+      {
+        name: "description",
+        content: "متجر A @ M للمشغولات اليدوية: كروشيه ومكرميه، والطلب عبر واتساب.",
+      },
+      { name: "author", content: "A @ M" },
+      { property: "og:title", content: "A @ M | متجر المشغولات اليدوية" },
+      { property: "og:description", content: "كروشيه ومكرميه هاند ميد." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:title", content: "اكاديمية بيزنساوي — تعلم إلكتروني احترافي | Biznsawy Academy" },
-      { name: "twitter:title", content: "اكاديمية بيزنساوي — تعلم إلكتروني احترافي | Biznsawy Academy" },
-      { property: "og:description", content: "اكاديمية بيزنساوي للتعليم الإلكتروني: دورات احترافية في البرمجة والتصميم وإدارة الأعمال واللغات مع متابعة التقدم وشهادات إتمام." },
-      { name: "twitter:description", content: "اكاديمية بيزنساوي للتعليم الإلكتروني: دورات احترافية في البرمجة والتصميم وإدارة الأعمال واللغات مع متابعة التقدم وشهادات إتمام." },
-      { property: "og:image", content: "/og-image.png" },
-      { property: "og:image:secure_url", content: "/og-image.png" },
+      { property: "og:image", content: socialImage },
+      { property: "og:image:secure_url", content: socialImage },
       { property: "og:image:type", content: "image/png" },
-      { property: "og:image:width", content: "768" },
-      { property: "og:image:height", content: "768" },
-      { name: "twitter:image", content: "/og-image.png" },
+      { property: "og:image:width", content: "800" },
+      { property: "og:image:height", content: "689" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: socialImage },
+      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
-      { rel: "stylesheet", href: appCss },
+      {
+        rel: "stylesheet",
+        href: appCss,
+      },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "apple-touch-icon", type: "image/png", href: "/favicon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Manrope:wght@400;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap",
       },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
-      { rel: "apple-touch-icon", href: "/favicon.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -121,6 +128,7 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
+        <Toaster position="top-center" richColors />
         <Scripts />
       </body>
     </html>
@@ -132,13 +140,8 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider>
-        <AuthProvider>
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
-          <Toaster position="top-center" richColors />
-        </AuthProvider>
-      </I18nProvider>
+      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <Outlet />
     </QueryClientProvider>
   );
 }
