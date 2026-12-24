@@ -5,8 +5,9 @@ import { toast } from "sonner";
 import { ShieldPlus, UserCog, UserMinus } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { addAdmin, listAdmins, removeAdminAccess, updateAdminCredentials } from "@/lib/admin.functions";
+import { categoryLabel, type CategoryLabelSource } from "@/lib/catalog";
 
-type Category = { id: string; name_ar: string; name_en: string };
+type Category = CategoryLabelSource & { id: string };
 type Permissions = { codes: boolean; catalog: boolean; videos: boolean; users: boolean };
 
 export function AdminAdmins({ categories, lang }: { categories: Category[]; lang: "ar" | "en" }) {
@@ -76,7 +77,7 @@ export function AdminAdmins({ categories, lang }: { categories: Category[]; lang
             <option value="">{t("selectAdminCategory")}</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
-                {lang === "ar" ? category.name_ar : category.name_en}
+                {categoryLabel(category, lang)}
               </option>
             ))}
           </select>

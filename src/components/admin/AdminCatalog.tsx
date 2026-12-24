@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { FolderPlus, GraduationCap, ImageUp, Pencil, Trash2 } from "lucide-react";
+import { FolderPlus, GraduationCap, Pencil, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { uploadTeacherImage, useTeacherImageUrl } from "@/lib/teacher-image";
+import { categoryLabel } from "@/lib/catalog";
 import {
   Dialog,
   DialogContent,
@@ -32,20 +32,14 @@ export function AdminCatalog({
   const [editingCategory, setEditingCategory] = useState<CategoryRecord | null>(null);
   const [editingCourse, setEditingCourse] = useState<CourseRecord | null>(null);
 
-  const [slug, setSlug] = useState("");
-  const [nameAr, setNameAr] = useState("");
-  const [teacher, setTeacher] = useState("");
-  const [teacherImg, setTeacherImg] = useState("");
+  const [academicYear, setAcademicYear] = useState("");
   const [specialty, setSpecialty] = useState("");
   const [semester, setSemester] = useState("");
   const [subscriptionPhone, setSubscriptionPhone] = useState("");
 
   const [categoryId, setCategoryId] = useState("");
-  const [titleAr, setTitleAr] = useState("");
-  const [price, setPrice] = useState(0);
-  const [hours, setHours] = useState(1);
-  const [instructor, setInstructor] = useState("");
-  const [image, setImage] = useState("");
+  const [subjectName, setSubjectName] = useState("");
+  const [subjectDetails, setSubjectDetails] = useState("");
 
   const { data: categories } = useQuery({
     queryKey: ["admin-categories"],
@@ -79,69 +73,80 @@ export function AdminCatalog({
     }
   };
 
-  const addCategory = () =>
-    run(async () => {
-      const fallbackSlug = `cat-${Date.now().toString(36)}`;
-      const cleanSlug =
-        slug
-          .trim()
-          .toLowerCase()
-          .replace(/[^a-z0-9-]+/g, "-")
-          .replace(/^-+|-+$/g, "") || fallbackSlug;
-      const { error } = await supabase.from("categories").insert({
-        slug: cleanSlug,
-        name_ar: nameAr,
-        name_en: nameAr,
-        teacher_name: teacher,
-        teacher_image_url: teacherImg,
-        description_ar: specialty,
-        description_en: specialty,
-        semester,
-        subscription_phone: subscriptionPhone,
-      });
-      if (error) throw error;
-      toast.success(t("savedOk"));
-      setSlug("");
-      setNameAr("");
-      setTeacher("");
-      setTeacherImg("");
-      setSpecialty("");
-      setSemester("");
-      setSubscriptionPhone("");
-    }, [["admin-categories"]]);
+  const addYear = () => {
+    if (!academicYear.trim()) {
+      toast.error(t("requiredFields"));
+      return;
+    }
+    return run(
+      async () => {
+        const cleanSlug = `year-${Date.now().toString(36)}`;
+        const { error } = await supabase.from("categories").insert({
+          slug: cleanSlug,
+          name_ar: academicYear.trim(),
+          name_en: academicYear.trim(),
+          description_ar: specialty.trim(),
+          description_en: specialty.trim(),
+          semester: semester.trim(),
+          subscription_phone: subscriptionPhone.trim(),
+        });
+        if (error) throw error;
+        toast.success(t("savedOk"));
+        setAcademicYear("");
+        setSpecialty("");
+        setSemester("");
+        setSubscriptionPhone("");
+      },
+      [["admin-categories"], ["admin-courses"], ["categories"]],
+    );
+  };
 
   const deleteCategory = (id: string) =>
-    run(async () => {
-      const { error } = await supabase.from("categories").delete().eq("id", id);
-      if (error) throw error;
-      toast.success(t("deletedOk"));
-    }, [["admin-categories"]]);
+    run(
+      async () => {
+        const { error } = await supabase.from("categories").delete().eq("id", id);
+        if (error) throw error;
+        toast.success(t("deletedOk"));
+      },
+      [["admin-categories"], ["admin-courses"], ["categories"]],
+    );
 
-  const addCourse = () =>
-    run(async () => {
-      if (!categoryId) throw new Error(t("selectCategoryFirst"));
-      const { error } = await supabase.from("courses").insert({
-        category_id: categoryId,
-        title_ar: titleAr,
-        title_en: titleAr,
-        price,
-        duration_hours: hours,
-        instructor,
-        image_url: image,
-      });
-      if (error) throw error;
-      toast.success(t("savedOk"));
-      setTitleAr("");
-      setInstructor("");
-      setImage("");
-    }, [["admin-catalog-courses", categoryId], ["admin-courses"]]);
+  const addSubject = () => {
+    if (!categoryId) {
+      toast.error(t("selectCategoryFirst"));
+      return;
+    }
+    if (!subjectName.trim()) {
+      toast.error(t("requiredFields"));
+      return;
+    }
+    return run(
+      async () => {
+        const { error } = await supabase.from("courses").insert({
+          category_id: categoryId,
+          title_ar: subjectName.trim(),
+          title_en: subjectName.trim(),
+          description_ar: subjectDetails.trim(),
+          description_en: subjectDetails.trim(),
+        });
+        if (error) throw error;
+        toast.success(t("savedOk"));
+        setSubjectName("");
+        setSubjectDetails("");
+      },
+      [["admin-catalog-courses", categoryId], ["admin-courses"], ["category-courses"]],
+    );
+  };
 
   const deleteCourse = (id: string) =>
-    run(async () => {
-      const { error } = await supabase.from("courses").delete().eq("id", id);
-      if (error) throw error;
-      toast.success(t("deletedOk"));
-    }, [["admin-catalog-courses", categoryId], ["admin-courses"]]);
+    run(
+      async () => {
+        const { error } = await supabase.from("courses").delete().eq("id", id);
+        if (error) throw error;
+        toast.success(t("deletedOk"));
+      },
+      [["admin-catalog-courses", categoryId], ["admin-courses"], ["category-courses"]],
+    );
 
   const field = "rounded-2xl border border-border bg-background px-4 py-3 text-sm";
   const labelClass = "grid gap-1.5 text-sm font-bold";
@@ -149,61 +154,57 @@ export function AdminCatalog({
   const saveCategory = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!editingCategory) return;
-    const slug = editingCategory.slug
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9-]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-    if (!slug) {
-      toast.error(t("invalidSlug"));
+    if (!editingCategory.name_ar.trim()) {
+      toast.error(t("requiredFields"));
       return;
     }
 
-    const saved = await run(async () => {
-      const { error } = await supabase
-        .from("categories")
-        .update({
-          slug,
-          name_ar: editingCategory.name_ar,
-          name_en: editingCategory.name_en,
-          description_ar: editingCategory.description_ar,
-          description_en: editingCategory.description_en,
-          icon: editingCategory.icon,
-          sort_order: editingCategory.sort_order,
-          semester: editingCategory.semester,
-          teacher_name: editingCategory.teacher_name,
-          teacher_image_url: editingCategory.teacher_image_url,
-          subscription_phone: editingCategory.subscription_phone,
-        })
-        .eq("id", editingCategory.id);
-      if (error) throw error;
-      toast.success(t("savedOk"));
-    }, [["admin-categories"]]);
+    const saved = await run(
+      async () => {
+        const { error } = await supabase
+          .from("categories")
+          .update({
+            name_ar: editingCategory.name_ar.trim(),
+            name_en: editingCategory.name_ar.trim(),
+            description_ar: editingCategory.description_ar.trim(),
+            description_en: editingCategory.description_ar.trim(),
+            semester: editingCategory.semester,
+            subscription_phone: editingCategory.subscription_phone,
+          })
+          .eq("id", editingCategory.id);
+        if (error) throw error;
+        toast.success(t("savedOk"));
+      },
+      [["admin-categories"], ["admin-courses"], ["categories"]],
+    );
     if (saved) setEditingCategory(null);
   };
 
   const saveCourse = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!editingCourse) return;
+    if (!editingCourse.title_ar.trim()) {
+      toast.error(t("requiredFields"));
+      return;
+    }
 
-    const saved = await run(async () => {
-      const { error } = await supabase
-        .from("courses")
-        .update({
-          category_id: editingCourse.category_id,
-          title_ar: editingCourse.title_ar,
-          title_en: editingCourse.title_en,
-          description_ar: editingCourse.description_ar,
-          description_en: editingCourse.description_en,
-          image_url: editingCourse.image_url,
-          duration_hours: editingCourse.duration_hours,
-          price: editingCourse.price,
-          instructor: editingCourse.instructor,
-        })
-        .eq("id", editingCourse.id);
-      if (error) throw error;
-      toast.success(t("savedOk"));
-    }, [["admin-catalog-courses"], ["admin-courses"]]);
+    const saved = await run(
+      async () => {
+        const { error } = await supabase
+          .from("courses")
+          .update({
+            category_id: editingCourse.category_id,
+            title_ar: editingCourse.title_ar.trim(),
+            title_en: editingCourse.title_ar.trim(),
+            description_ar: editingCourse.description_ar.trim(),
+            description_en: editingCourse.description_ar.trim(),
+          })
+          .eq("id", editingCourse.id);
+        if (error) throw error;
+        toast.success(t("savedOk"));
+      },
+      [["admin-catalog-courses"], ["admin-courses"], ["category-courses"]],
+    );
     if (saved) setEditingCourse(null);
   };
 
@@ -213,30 +214,17 @@ export function AdminCatalog({
         <h2 className="flex items-center gap-2 text-lg font-extrabold">
           <FolderPlus className="size-5 text-primary" /> {t("addCategory")}
         </h2>
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <input
-            value={nameAr}
-            onChange={(e) => setNameAr(e.target.value)}
-            placeholder={t("categoryNameAr")}
-            className={field}
-          />
-          <input
-            value={slug}
-            dir="ltr"
-            onChange={(e) => setSlug(e.target.value)}
-            placeholder={t("slug")}
-            className={field}
-          />
-          <input
-            value={teacher}
-            onChange={(e) => setTeacher(e.target.value)}
-            placeholder={t("teacherName")}
+            value={academicYear}
+            onChange={(e) => setAcademicYear(e.target.value)}
+            placeholder={t("academicYear")}
             className={field}
           />
           <input
             value={specialty}
             onChange={(e) => setSpecialty(e.target.value)}
-            placeholder={t("teacherSpecialty")}
+            placeholder={t("specialty")}
             className={field}
           />
           <input
@@ -252,25 +240,18 @@ export function AdminCatalog({
             placeholder={t("subscriptionPhone")}
             className={field}
           />
-          <TeacherImageField
-            value={teacherImg}
-            onChange={setTeacherImg}
-            label={t("teacherImage")}
-            uploadingLabel={t("uploading")}
-            className={field}
-          />
 
           <button
             disabled={busy}
-            onClick={addCategory}
-            className="rounded-2xl bg-primary px-7 py-3 text-sm font-extrabold text-primary-foreground disabled:opacity-60 sm:col-span-3"
+            onClick={addYear}
+            className="rounded-2xl bg-primary px-7 py-3 text-sm font-extrabold text-primary-foreground disabled:opacity-60 sm:col-span-2"
           >
             {busy ? t("loading") : t("addCategory")}
           </button>
         </div>
 
         <div className="mt-6 space-y-2">
-          {(categories ?? []).length === 0 && (
+          {visibleCategories.length === 0 && (
             <p className="text-sm text-muted-foreground">{t("noItems")}</p>
           )}
           {visibleCategories.map((c) => (
@@ -282,15 +263,17 @@ export function AdminCatalog({
                 type="button"
                 disabled={busy}
                 onClick={() => setEditingCategory(c)}
-                aria-label={`${t("editCategory")}: ${lang === "ar" ? c.name_ar : c.name_en}`}
+                aria-label={`${t("editCategory")}: ${c.name_ar}`}
                 className="flex min-w-0 flex-1 items-center gap-2 text-start text-sm font-bold hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Pencil className="size-4 shrink-0" />
-                <span className="truncate">{lang === "ar" ? c.name_ar : c.name_en}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{c.name_ar}</span>
+                  <span className="block truncate text-xs font-semibold text-muted-foreground">
+                    {[c.description_ar, c.semester].filter(Boolean).join(" — ") || "—"}
+                  </span>
+                </span>
               </button>
-              <span className="text-xs text-muted-foreground" dir="ltr">
-                /{c.slug}
-              </span>
               <button
                 disabled={busy}
                 onClick={() => deleteCategory(c.id)}
@@ -317,48 +300,26 @@ export function AdminCatalog({
             <option value="">{t("selectCategory")}</option>
             {visibleCategories.map((c) => (
               <option key={c.id} value={c.id}>
-                {lang === "ar" ? c.name_ar : c.name_en}
+                {categoryLabel(c, lang)}
               </option>
             ))}
           </select>
           <input
-            value={titleAr}
-            onChange={(e) => setTitleAr(e.target.value)}
+            value={subjectName}
+            onChange={(e) => setSubjectName(e.target.value)}
             placeholder={t("courseTitleAr")}
-            className={field}
+            className={`${field} sm:col-span-2`}
           />
-          <input
-            type="number"
-            min={0}
-            value={price}
-            onChange={(e) => setPrice(Number(e.target.value))}
-            placeholder={t("coursePrice")}
-            className={field}
-          />
-          <input
-            type="number"
-            min={0}
-            value={hours}
-            onChange={(e) => setHours(Number(e.target.value))}
-            placeholder={t("courseDuration")}
-            className={field}
-          />
-          <input
-            value={instructor}
-            onChange={(e) => setInstructor(e.target.value)}
-            placeholder={t("courseInstructor")}
-            className={field}
-          />
-          <TeacherImageField
-            value={image}
-            onChange={setImage}
-            label={t("courseImageUpload")}
-            uploadingLabel={t("uploading")}
-            className={field}
+          <textarea
+            value={subjectDetails}
+            onChange={(e) => setSubjectDetails(e.target.value)}
+            placeholder={t("courseDescriptionAr")}
+            rows={3}
+            className={`${field} sm:col-span-2`}
           />
           <button
             disabled={busy}
-            onClick={addCourse}
+            onClick={addSubject}
             className="rounded-2xl bg-primary px-7 py-3 text-sm font-extrabold text-primary-foreground disabled:opacity-60 sm:col-span-2"
           >
             {busy ? t("loading") : t("addCourse")}
@@ -379,11 +340,11 @@ export function AdminCatalog({
                   type="button"
                   disabled={busy}
                   onClick={() => setEditingCourse(c)}
-                  aria-label={`${t("editCourse")}: ${lang === "ar" ? c.title_ar : c.title_en}`}
+                  aria-label={`${t("editCourse")}: ${c.title_ar}`}
                   className="flex min-w-0 flex-1 items-center gap-2 text-start text-sm font-bold hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Pencil className="size-4 shrink-0" />
-                  <span className="truncate">{lang === "ar" ? c.title_ar : c.title_en}</span>
+                  <span className="truncate">{c.title_ar}</span>
                 </button>
                 <button
                   disabled={busy}
@@ -405,7 +366,7 @@ export function AdminCatalog({
           if (!open && !busy) setEditingCategory(null);
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t("editCategory")}</DialogTitle>
           </DialogHeader>
@@ -413,7 +374,7 @@ export function AdminCatalog({
             <form onSubmit={saveCategory} className="space-y-5">
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className={labelClass}>
-                  <span>{t("categoryNameAr")}</span>
+                  <span>{t("academicYear")}</span>
                   <input
                     required
                     value={editingCategory.name_ar}
@@ -424,70 +385,11 @@ export function AdminCatalog({
                   />
                 </label>
                 <label className={labelClass}>
-                  <span>{t("categoryNameEn")}</span>
+                  <span>{t("specialty")}</span>
                   <input
-                    required
-                    dir="ltr"
-                    value={editingCategory.name_en}
-                    onChange={(e) =>
-                      setEditingCategory({ ...editingCategory, name_en: e.target.value })
-                    }
-                    className={field}
-                  />
-                </label>
-                <label className={`${labelClass} sm:col-span-2`}>
-                  <span>{t("slug")}</span>
-                  <input
-                    required
-                    dir="ltr"
-                    value={editingCategory.slug}
-                    onChange={(e) =>
-                      setEditingCategory({ ...editingCategory, slug: e.target.value })
-                    }
-                    className={field}
-                  />
-                </label>
-                <label className={labelClass}>
-                  <span>{t("categoryDescriptionAr")}</span>
-                  <textarea
                     value={editingCategory.description_ar}
                     onChange={(e) =>
                       setEditingCategory({ ...editingCategory, description_ar: e.target.value })
-                    }
-                    className={field}
-                    rows={3}
-                  />
-                </label>
-                <label className={labelClass}>
-                  <span>{t("categoryDescriptionEn")}</span>
-                  <textarea
-                    dir="ltr"
-                    value={editingCategory.description_en}
-                    onChange={(e) =>
-                      setEditingCategory({ ...editingCategory, description_en: e.target.value })
-                    }
-                    className={field}
-                    rows={3}
-                  />
-                </label>
-                <label className={labelClass}>
-                  <span>{t("categoryIcon")}</span>
-                  <input
-                    value={editingCategory.icon}
-                    onChange={(e) =>
-                      setEditingCategory({ ...editingCategory, icon: e.target.value })
-                    }
-                    className={field}
-                  />
-                </label>
-                <label className={labelClass}>
-                  <span>{t("sortOrder")}</span>
-                  <input
-                    type="number"
-                    step={1}
-                    value={editingCategory.sort_order}
-                    onChange={(e) =>
-                      setEditingCategory({ ...editingCategory, sort_order: Number(e.target.value) })
                     }
                     className={field}
                   />
@@ -503,25 +405,6 @@ export function AdminCatalog({
                   />
                 </label>
                 <label className={labelClass}>
-                  <span>{t("teacherName")}</span>
-                  <input
-                    value={editingCategory.teacher_name}
-                    onChange={(e) =>
-                      setEditingCategory({ ...editingCategory, teacher_name: e.target.value })
-                    }
-                    className={field}
-                  />
-                </label>
-                <TeacherImageField
-                  value={editingCategory.teacher_image_url}
-                  onChange={(teacher_image_url) =>
-                    setEditingCategory({ ...editingCategory, teacher_image_url })
-                  }
-                  label={t("teacherImage")}
-                  uploadingLabel={t("uploading")}
-                  className={field}
-                />
-                <label className={`${labelClass} sm:col-span-2`}>
                   <span>{t("subscriptionPhone")}</span>
                   <input
                     dir="ltr"
@@ -561,14 +444,14 @@ export function AdminCatalog({
           if (!open && !busy) setEditingCourse(null);
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t("editCourse")}</DialogTitle>
           </DialogHeader>
           {editingCourse && (
             <form onSubmit={saveCourse} className="space-y-5">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className={`${labelClass} sm:col-span-2`}>
+              <div className="grid gap-3">
+                <label className={labelClass}>
                   <span>{t("category")}</span>
                   <select
                     required
@@ -580,7 +463,7 @@ export function AdminCatalog({
                   >
                     {visibleCategories.map((category) => (
                       <option key={category.id} value={category.id}>
-                        {lang === "ar" ? category.name_ar : category.name_en}
+                        {categoryLabel(category, lang)}
                       </option>
                     ))}
                   </select>
@@ -597,18 +480,6 @@ export function AdminCatalog({
                   />
                 </label>
                 <label className={labelClass}>
-                  <span>{t("courseTitleEn")}</span>
-                  <input
-                    required
-                    dir="ltr"
-                    value={editingCourse.title_en}
-                    onChange={(e) =>
-                      setEditingCourse({ ...editingCourse, title_en: e.target.value })
-                    }
-                    className={field}
-                  />
-                </label>
-                <label className={labelClass}>
                   <span>{t("courseDescriptionAr")}</span>
                   <textarea
                     value={editingCourse.description_ar}
@@ -616,64 +487,9 @@ export function AdminCatalog({
                       setEditingCourse({ ...editingCourse, description_ar: e.target.value })
                     }
                     className={field}
-                    rows={3}
+                    rows={4}
                   />
                 </label>
-                <label className={labelClass}>
-                  <span>{t("courseDescriptionEn")}</span>
-                  <textarea
-                    dir="ltr"
-                    value={editingCourse.description_en}
-                    onChange={(e) =>
-                      setEditingCourse({ ...editingCourse, description_en: e.target.value })
-                    }
-                    className={field}
-                    rows={3}
-                  />
-                </label>
-                <label className={labelClass}>
-                  <span>{t("coursePrice")}</span>
-                  <input
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={editingCourse.price}
-                    onChange={(e) =>
-                      setEditingCourse({ ...editingCourse, price: Number(e.target.value) })
-                    }
-                    className={field}
-                  />
-                </label>
-                <label className={labelClass}>
-                  <span>{t("courseDuration")}</span>
-                  <input
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={editingCourse.duration_hours}
-                    onChange={(e) =>
-                      setEditingCourse({ ...editingCourse, duration_hours: Number(e.target.value) })
-                    }
-                    className={field}
-                  />
-                </label>
-                <label className={labelClass}>
-                  <span>{t("courseInstructor")}</span>
-                  <input
-                    value={editingCourse.instructor}
-                    onChange={(e) =>
-                      setEditingCourse({ ...editingCourse, instructor: e.target.value })
-                    }
-                    className={field}
-                  />
-                </label>
-                <TeacherImageField
-                  value={editingCourse.image_url}
-                  onChange={(image_url) => setEditingCourse({ ...editingCourse, image_url })}
-                  label={t("courseImageUpload")}
-                  uploadingLabel={t("uploading")}
-                  className={field}
-                />
               </div>
               <DialogFooter>
                 <button
@@ -697,52 +513,5 @@ export function AdminCatalog({
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-function TeacherImageField({
-  value,
-  onChange,
-  label,
-  uploadingLabel,
-  className,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  label: string;
-  uploadingLabel: string;
-  className: string;
-}) {
-  const [uploading, setUploading] = useState(false);
-  const preview = useTeacherImageUrl(value);
-
-  const pick = async (file: File | undefined) => {
-    if (!file) return;
-    setUploading(true);
-    try {
-      onChange(await uploadTeacherImage(file));
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : String(e));
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  return (
-    <label className={`${className} flex cursor-pointer items-center gap-3`}>
-      {preview ? (
-        <img src={preview} alt={label} className="size-8 shrink-0 rounded-lg object-cover" />
-      ) : (
-        <ImageUp className="size-5 shrink-0 text-primary" />
-      )}
-      <span className="truncate text-muted-foreground">{uploading ? uploadingLabel : label}</span>
-      <input
-        type="file"
-        accept="image/*"
-        className="hidden"
-        disabled={uploading}
-        onChange={(e) => pick(e.target.files?.[0])}
-      />
-    </label>
   );
 }

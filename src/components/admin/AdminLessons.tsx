@@ -5,6 +5,7 @@ import { CheckCircle2, Film, Link2, Pencil, Trash2, VideoOff } from "lucide-reac
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { youtubeIdOf } from "@/lib/lesson-video";
+import { categoryLabel, type CategoryLabelSource } from "@/lib/catalog";
 import type { Database } from "@/integrations/supabase/types";
 import {
   Dialog,
@@ -15,7 +16,7 @@ import {
 } from "@/components/ui/dialog";
 
 type Course = { id: string; category_id: string; title_ar: string; title_en: string };
-type Category = { id: string; name_ar: string; name_en: string };
+type Category = CategoryLabelSource & { id: string };
 type Lesson = Database["public"]["Tables"]["lessons"]["Row"];
 
 function normalizedVideoUrl(raw: string) {
@@ -171,7 +172,7 @@ export function AdminLessons({
           <option value="">{t("selectCategory")}</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
-              {lang === "ar" ? c.name_ar : c.name_en}
+              {categoryLabel(c, lang)}
             </option>
           ))}
         </select>

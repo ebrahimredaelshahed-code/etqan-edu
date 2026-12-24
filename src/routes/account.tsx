@@ -7,8 +7,6 @@ import { SiteLayout } from "@/components/site/SiteLayout";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
-import { TeacherPhoto } from "@/components/site/TeacherPhoto";
-import { StoredImage } from "@/components/site/StoredImage";
 
 
 type Tab = "profile" | "courses";
@@ -20,7 +18,7 @@ export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
       { title: "حساب المتدرب | My account — Tawakkalna Academy" },
-      { name: "description", content: "ملفك الشخصي والدورات المشترك بها على أكاديمية توكلنا." },
+      { name: "description", content: "ملفك الشخصي والمواد المشترك بها على أكاديمية توكلنا." },
       { property: "og:title", content: "حساب المتدرب | Tawakkalna Academy" },
       { property: "og:description", content: "إدارة بياناتك ومتابعة دوراتك." },
       { name: "robots", content: "noindex" },
@@ -111,18 +109,20 @@ function AccountPage() {
                       params={{ slug: subject.slug?.trim() ? subject.slug : subject.id }}
                       className="flex items-center gap-4 rounded-3xl border border-border bg-card p-5 shadow-soft transition-transform hover:-translate-y-1"
                     >
-                      <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-hero-gradient text-ink-foreground">
-                        <TeacherPhoto
-                          value={subject.teacher_image_url}
-                          alt={subject.teacher_name || subject.name_ar}
-                          className="size-14 rounded-2xl object-cover"
-                          iconClassName="size-6"
-                        />
+                      <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-hero-gradient text-ink-foreground">
+                        <BookOpen className="size-6" />
                       </span>
 
-                      <div>
+                      <div className="min-w-0">
                         <h3 className="font-extrabold">{lang === "ar" ? subject.name_ar : subject.name_en}</h3>
-                        <p className="text-xs text-muted-foreground">{subject.teacher_name || "—"}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {[
+                            lang === "ar" ? subject.description_ar : subject.description_en,
+                            subject.semester,
+                          ]
+                            .filter(Boolean)
+                            .join(" — ") || "—"}
+                        </p>
                       </div>
                     </Link>
                   ))
@@ -141,19 +141,22 @@ function AccountPage() {
                       key={course.id}
                       to="/courses/$courseId"
                       params={{ courseId: course.id }}
-                      className="overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition-transform hover:-translate-y-1"
+                      className="rounded-3xl border border-border bg-card p-5 shadow-soft transition-transform hover:-translate-y-1"
                     >
-                      <StoredImage
-                        value={course.image_url}
-                        alt={lang === "ar" ? course.title_ar : course.title_en}
-                        width={1280}
-                        height={720}
-                        className="h-36 w-full object-cover"
-                      />
-                      <div className="p-5">
-                        <h3 className="font-extrabold">{lang === "ar" ? course.title_ar : course.title_en}</h3>
-                        <p className="mt-2 text-sm font-bold text-primary">{t("enterCourse")} →</p>
+                      <div className="flex items-start gap-3">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-hero-gradient text-ink-foreground">
+                          <BookOpen className="size-5" />
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="font-extrabold">{lang === "ar" ? course.title_ar : course.title_en}</h3>
+                          {(lang === "ar" ? course.description_ar : course.description_en)?.trim() && (
+                            <p className="mt-1 whitespace-pre-line text-xs text-muted-foreground">
+                              {lang === "ar" ? course.description_ar : course.description_en}
+                            </p>
+                          )}
+                        </div>
                       </div>
+                      <p className="mt-3 text-sm font-bold text-primary">{t("enterCourse")} →</p>
                     </Link>
                   ))
                 )}

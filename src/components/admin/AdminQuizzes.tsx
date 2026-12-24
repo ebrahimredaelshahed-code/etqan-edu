@@ -4,9 +4,10 @@ import { toast } from "sonner";
 import { ClipboardList, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import { categoryLabel, type CategoryLabelSource } from "@/lib/catalog";
 
 type Course = { id: string; category_id: string; title_ar: string; title_en: string };
-type Category = { id: string; name_ar: string; name_en: string };
+type Category = CategoryLabelSource & { id: string };
 
 const field = "rounded-2xl border border-border bg-background px-4 py-3 text-sm";
 
@@ -105,7 +106,7 @@ export function AdminQuizzes({
           <option value="">{t("selectCategory")}</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
-              {lang === "ar" ? c.name_ar : c.name_en}
+              {categoryLabel(c, lang)}
             </option>
           ))}
         </select>

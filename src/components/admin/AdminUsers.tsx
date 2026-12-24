@@ -5,12 +5,13 @@ import { toast } from "sonner";
 import { Download, Trash2, Users, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { deletePlatformUser, getPlatformUserDetail, listPlatformUsers } from "@/lib/admin.functions";
+import { categoryLabel, type CategoryLabelSource } from "@/lib/catalog";
 
-type Category = { id: string; name_ar: string; name_en: string };
+type Category = CategoryLabelSource & { id: string };
 type Course = { id: string; category_id: string; title_ar: string; title_en: string };
 
 export function AdminUsers({ categories, courses, isSuperAdmin }: { categories: Category[]; courses: Course[]; isSuperAdmin: boolean }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const queryClient = useQueryClient();
   const fetchUsers = useServerFn(listPlatformUsers);
   const removeUser = useServerFn(deletePlatformUser);
@@ -96,7 +97,7 @@ export function AdminUsers({ categories, courses, isSuperAdmin }: { categories: 
           <option value="">{t("allCategories")}</option>
           {categories.map((c) => (
             <option key={c.id} value={c.name_ar}>
-              {c.name_ar}
+              {categoryLabel(c, lang)}
             </option>
           ))}
         </select>
